@@ -21,6 +21,7 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
+    height: 100dvh;
     min-height: 100dvh;
     background:
       radial-gradient(circle at 20% 10%, rgba(125, 211, 252, 0.15), transparent 40%),
@@ -31,10 +32,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    padding: 12px 10px calc(16px + env(safe-area-inset-bottom));
-    overflow-x: hidden;
-    overflow-y: auto;
+    justify-content: space-between;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    overflow: hidden;
   }
   body::before {
     content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
@@ -50,11 +50,12 @@
   .header {
     position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: center;
-    gap: 8px; margin-bottom: 4px;
+    gap: 8px;
     width: 100%; max-width: 500px;
+    flex-shrink: 0;
   }
   h1 {
-    font-size: clamp(1.4rem, 7vw, 2.4rem);
+    font-size: clamp(1.1rem, 6vw, 2.2rem);
     letter-spacing: clamp(2px, 1vw, 5px);
     background: linear-gradient(90deg, #7dd3fc, #e8f1f8, #f5c542);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -67,13 +68,13 @@
     50% { filter: drop-shadow(0 0 22px rgba(245,197,66,0.6)); }
   }
   .info-btn {
-    width: clamp(26px, 7vw, 32px);
-    height: clamp(26px, 7vw, 32px);
+    width: clamp(24px, 6vw, 30px);
+    height: clamp(24px, 6vw, 30px);
     border-radius: 50%;
     border: 1px solid var(--accent-cyan);
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--accent-cyan);
-    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
     font-weight: bold; font-style: italic; font-family: Georgia, serif;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
@@ -82,39 +83,44 @@
     line-height: 1; flex-shrink: 0;
   }
   .info-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(125, 211, 252, 0.7); }
+
   .subtitle {
     position: relative; z-index: 1;
-    font-size: clamp(0.68rem, 2.8vw, 0.9rem);
+    font-size: clamp(0.6rem, 2.4vw, 0.8rem);
     color: var(--text-muted);
-    margin-bottom: clamp(10px, 2.5vw, 20px);
-    letter-spacing: 0.5px;
+    margin-top: 2px;
+    letter-spacing: 0.4px;
     text-align: center;
+    flex-shrink: 0;
   }
 
   .board {
     position: relative; z-index: 1;
     display: grid; grid-template-rows: repeat(6, 1fr);
-    gap: clamp(4px, 1.5vw, 8px);
-    margin-bottom: clamp(12px, 3vw, 22px);
-    padding: clamp(8px, 2.5vw, 16px);
-    border-radius: 16px;
+    gap: clamp(3px, 1.2vw, 7px);
+    padding: clamp(6px, 2vw, 14px);
+    border-radius: 14px;
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
-    width: min(100%, 420px);
-    max-width: 100%;
+    width: min(100%, 380px);
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    justify-content: center;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: clamp(4px, 1.5vw, 8px);
+    gap: clamp(3px, 1.2vw, 7px);
   }
   .tile {
     aspect-ratio: 1 / 1;
     width: 100%;
+    max-height: 100%;
     border: 2px solid rgba(74, 141, 183, 0.45);
-    border-radius: clamp(7px, 2vw, 12px);
+    border-radius: clamp(6px, 1.8vw, 11px);
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(1.1rem, 6vw, 1.8rem);
+    font-size: clamp(1rem, 5vw, 1.7rem);
     font-weight: bold; text-transform: uppercase;
     background: rgba(19, 41, 61, 0.7);
     color: var(--text-main);
@@ -131,26 +137,27 @@
   .keyboard {
     position: relative; z-index: 1;
     display: flex; flex-direction: column;
-    gap: clamp(4px, 1.2vw, 8px);
+    gap: clamp(3px, 1vw, 6px);
     align-items: center;
-    width: 100%; max-width: 520px;
+    width: 100%; max-width: 480px;
+    flex-shrink: 0;
   }
   .key-row {
     display: flex; justify-content: center;
-    gap: clamp(2px, 0.8vw, 6px);
+    gap: clamp(2px, 0.7vw, 5px);
     width: 100%;
   }
   .key {
     flex: 1 1 auto;
     min-width: 0;
-    max-width: 46px;
-    height: clamp(38px, 11vw, 52px);
-    padding: 0 2px;
+    max-width: 44px;
+    height: clamp(32px, 9.5vh, 48px);
+    padding: 0 1px;
     border: 1px solid rgba(74, 141, 183, 0.4);
-    border-radius: clamp(6px, 1.6vw, 10px);
+    border-radius: clamp(5px, 1.5vw, 9px);
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--text-main);
-    font-size: clamp(0.72rem, 3.2vw, 1rem);
+    font-size: clamp(0.65rem, 2.8vw, 0.95rem);
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
@@ -163,40 +170,40 @@
   .key:active { transform: scale(0.94); }
   .key.wide {
     flex: 0 0 auto;
-    min-width: clamp(44px, 12vw, 72px);
+    min-width: clamp(40px, 11vw, 68px);
     max-width: none;
-    font-size: clamp(0.58rem, 2.3vw, 0.78rem);
+    font-size: clamp(0.52rem, 2vw, 0.72rem);
   }
   .key.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; }
   .key.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; color: #1a1a1a; }
   .key.absent { background: #2a4354; border-color: #2a4354; opacity: 0.5; }
 
   .toast {
-    position: fixed; top: clamp(12px, 4vw, 30px); left: 50%;
+    position: fixed; top: clamp(10px, 3vw, 24px); left: 50%;
     transform: translateX(-50%) translateY(-120px);
     background: linear-gradient(180deg, #1e3a52, #12283a);
     border: 1px solid var(--accent-cyan);
     box-shadow: 0 0 25px rgba(125, 211, 252, 0.4);
-    padding: 10px 20px; border-radius: 12px;
+    padding: 8px 16px; border-radius: 10px;
     font-weight: 600; color: var(--text-main);
     transition: transform 0.35s ease; z-index: 100;
-    font-size: clamp(0.78rem, 3vw, 0.95rem);
+    font-size: clamp(0.72rem, 2.8vw, 0.9rem);
     max-width: 90vw; text-align: center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
   .restart {
     position: relative; z-index: 1;
-    margin-top: clamp(10px, 3vw, 18px);
-    padding: clamp(9px, 2.5vw, 13px) clamp(18px, 6vw, 30px);
+    padding: clamp(7px, 2vw, 11px) clamp(16px, 5vw, 26px);
     border: 1px solid rgba(125, 211, 252, 0.5);
-    border-radius: 12px;
+    border-radius: 10px;
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--text-main);
-    font-size: clamp(0.8rem, 3.2vw, 1rem);
+    font-size: clamp(0.72rem, 2.8vw, 0.9rem);
     font-weight: bold; cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    flex-shrink: 0;
   }
   .restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
 
@@ -211,12 +218,12 @@
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .modal {
-    max-width: 420px; width: 100%;
-    max-height: 90dvh; overflow-y: auto;
+    max-width: 400px; width: 100%;
+    max-height: 88dvh; overflow-y: auto;
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.6);
-    border-radius: 18px;
-    padding: clamp(16px, 5vw, 24px);
+    border-radius: 16px;
+    padding: clamp(14px, 4.5vw, 22px);
     box-shadow: 0 0 40px rgba(125, 211, 252, 0.25), inset 0 1px 0 rgba(255,255,255,0.06);
     animation: slideUp 0.3s ease;
   }
@@ -225,27 +232,27 @@
     to { transform: translateY(0); opacity: 1; }
   }
   .modal h2 {
-    font-size: clamp(1.05rem, 4.5vw, 1.3rem);
-    letter-spacing: 2px; margin-bottom: 12px;
+    font-size: clamp(0.95rem, 4vw, 1.2rem);
+    letter-spacing: 2px; margin-bottom: 10px;
     color: var(--accent-cyan); text-align: center;
   }
   .modal p {
-    font-size: clamp(0.78rem, 3.2vw, 0.9rem);
-    line-height: 1.5; color: var(--text-main);
-    margin-bottom: 12px;
+    font-size: clamp(0.72rem, 3vw, 0.85rem);
+    line-height: 1.45; color: var(--text-main);
+    margin-bottom: 10px;
   }
-  .color-legend { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .color-legend { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .legend-row {
     display: flex; align-items: center; gap: 10px;
-    font-size: clamp(0.75rem, 3vw, 0.88rem);
+    font-size: clamp(0.7rem, 2.8vw, 0.82rem);
     color: var(--text-main);
   }
   .swatch {
-    width: clamp(28px, 8vw, 34px);
-    height: clamp(28px, 8vw, 34px);
-    border-radius: 8px;
+    width: clamp(26px, 7vw, 32px);
+    height: clamp(26px, 7vw, 32px);
+    border-radius: 7px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: clamp(0.85rem, 3.5vw, 1rem);
+    font-weight: bold; font-size: clamp(0.8rem, 3.2vw, 0.95rem);
     color: #fff; flex-shrink: 0;
     border: 1px solid rgba(255,255,255,0.2);
   }
@@ -254,30 +261,28 @@
   .swatch.gray { background: linear-gradient(180deg, #3a5a6e, #2a4354); }
 
   .modal-close {
-    display: block; width: 100%; padding: 12px;
+    display: block; width: 100%; padding: 10px;
     border: 1px solid rgba(125, 211, 252, 0.5);
-    border-radius: 10px;
+    border-radius: 9px;
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--text-main);
-    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
+    font-size: clamp(0.75rem, 3vw, 0.9rem);
     font-weight: bold; cursor: pointer;
     transition: transform 0.15s, box-shadow 0.2s;
   }
   .modal-close:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
 
-  /* Узкие телефоны */
-  @media (max-width: 380px) {
-    body { padding: 8px 6px calc(12px + env(safe-area-inset-bottom)); }
-    .key { height: 36px; font-size: 0.7rem; }
-    .key.wide { min-width: 40px; font-size: 0.55rem; }
+  @media (max-width: 360px) {
+    .key { height: clamp(28px, 8.5vh, 38px); font-size: 0.62rem; }
+    .key.wide { min-width: 36px; font-size: 0.48rem; }
+    .tile { font-size: clamp(0.9rem, 4.5vw, 1.3rem); }
   }
-  /* Ландшафт на телефоне */
-  @media (max-height: 520px) and (orientation: landscape) {
-    body { justify-content: flex-start; padding-top: 6px; }
-    .board { width: min(100%, 300px); }
-    .tile { font-size: clamp(0.9rem, 4vw, 1.4rem); }
-    .keyboard { max-width: 460px; }
-    .key { height: 34px; }
+  @media (max-height: 560px) {
+    body { padding: 4px 8px 4px; }
+    .subtitle { display: none; }
+    .board { width: min(100%, 280px); }
+    .tile { font-size: clamp(0.85rem, 4vw, 1.3rem); }
+    .key { height: clamp(26px, 8vh, 36px); }
   }
 </style>
 </head>
@@ -286,7 +291,7 @@
     <h1>❄ ЛОХМАТЛИ ❄</h1>
     <button class="info-btn" id="infoBtn" title="Правила">i</button>
   </div>
-  <p class="subtitle" id="subtitle">Угадай слово из 5 букв за 6 попыток</p>
+  <p class="subtitle">Угадай слово из 5 букв за 6 попыток</p>
 
   <div class="board" id="board"></div>
   <div class="keyboard" id="keyboard"></div>
@@ -313,202 +318,9 @@
   // ============================================
   const ANSWER = "океан";
 
-  // Резервный словарь (на случай, если внешний не загрузился)
-  const FALLBACK_WORDS = `
-    книга столы вода город земля время дело слово место право
-    лицо друг глаз рука сила огонь хлеб моря поля океан
-    зима весна лето осень ветер снега трава цветы дерево птица
-    берег волна гора река озеро поле лесок кусты листья
-    ночка утро день вечер сутки месяц звезда луна солнце небо
-    холод тепло жара пламя дымок пепел угли искра
-    свет тень тьма блеск свеча лампа
-    окно дверь стена крыша полы потолок угол
-    мебель стол стул кровать шкаф полка диван кресло
-    кухня ванна баня сауна печка плита чайник чашка
-    ложка вилка ножик тарелка блюдце миска кастрюля
-    масло сырок творог молоко сливки сметана
-    мясо рыба птица овощи фрукты ягода орех грибок
-    яблоко груша слива вишня арбуз дыня лимон банан
-    сахар соль перец специя соус уксус майонез мед
-    напиток сок чай кофе квас компот морс
-    посуда чашка кружка бокал рюмка стакан бутылка
-    одежда куртка брюки джинсы рубашка футболка свитер
-    шарф шапка перчатки носки туфли ботинки сапоги
-    человек мужчина женщина ребёнок девочка мальчик
-    старик старуха юноша девушка друг подруга сосед
-    семья мама папа дочка сынок брат сестра дедушка
-    бабушка внучка тётя дядя
-    работа служба дело труд занятие профессия
-    школа садик класс урок учитель ученик доска
-    парта тетрадь ручка карандаш линейка
-    ластик краски кисточка альбом папка портфель
-    село деревня улица площадь проспект
-    дорога тропа шоссе трасса путь маршрут
-    машина автобус трамвай троллейбус метро поезд
-    самолет вертолет корабль лодка катер яхта плот
-    велосипед самокат лыжи санки коньки
-    магазин ларек рынок базар киоск палатка
-    аптека больница поликлиника доктор врач
-    сестра лекарь таблетка микстура укол пластырь
-    спорт игра футбол хоккей теннис шахматы шашки
-    бегун прыжок забег эстафета
-    мячик шайба ракетка клюшка сетка кольцо
-    музыка песня танец нота скрипка гитара
-    пианино рояль баян труба флейта барабан
-    театр кино сцена актёр актриса занавес
-    зритель билет сеанс фильм спектакль пьеса
-    повесть рассказ роман стишок сказка
-    поэма басня былина легенда миф притча
-    газета журнал письмо записка открытка
-    телефон модель экран кнопка звонок
-    интернет сайт почта форум блог
-    деньги рубль копейка монета купюра банкнота
-    кошелек карта банк кредит вклад процент
-    цена скидка товар покупка чек
-    работа отдых сон досуг праздник отпуск
-    каникул выходной будни
-    погода климат природа стихия сезон
-    животное зверь собака кошка мышка крыса
-    заяц кролик белка лиса волк медведь
-    тигр лев слон зебра жираф олень лось
-    кабан коза овца баран бык корова
-    лошадь конь пони осёл мул верблюд
-    курица петух утка гусь индюк голубь
-    ворона сорока воробей синица снегирь
-    ласточка стриж сова филин орёл сокол
-    ястреб коршун чайка цапля аист
-    журавль дятел кукушка соловей дрозд
-    змея гадюка ящерица черепаха
-    лягушка жаба тритон саламандра
-    рыбка щука окунь карась карп лещ
-    сом налим судак треска сельдь
-    кит дельфин акула скат осьминог
-    краб рак креветка мидия устрица
-    улитка слизень червяк пиявка
-    пчела оса шмель муравей комар муха
-    бабочка моль жук клоп блоха
-    паук клещ скорпион
-    растение цветок трава куст дерево
-    листва ветка сучок ствол корень
-    семя плод почка цвет шишка
-    берёза осина тополь клён ясень
-    дуб бук граб вяз липа
-    ель сосна пихта кедр лиственница
-    ива верба рябина черёмуха калина
-    сирень жасмин роза тюльпан пион
-    ромашка василёк колокольчик незабудка
-    гвоздика астра георгин нарцисс
-    ландыш подснежник фиалка примула
-    гриб опёнок лисичка маслёнок
-    подосиновик подберёзовик боровик груздь
-    полдень ночка сутки неделя месяц год век
-    эпоха пора мгновенье момент миг
-    начало конец середина край
-    прошлое сейчас будущее
-    жилище квартира здание
-    этаж подъезд лестница лифт
-    крыльцо веранда терраса балкон
-    огород дача участок забор
-    калитка ворота дверца
-    пещера грот нора дупло гнездо
-    берлога логово лёжка
-    остров полуостров материк
-    пустыня степь тундра тайга
-    болото топь трясина
-    ущелье каньон овраг балка
-    равнина низина возвышенность
-    холм курган сопка вулкан
-    скала утёс камень валун глыба
-    песок глина почва грунт
-    минерал металл руда порода
-    золото серебро медь бронза
-    железо сталь чугун олово
-    свинец цинк никель алюминий
-    стекло пластик резина
-    бумага картон ткань кожа
-    фанера кирпич бетон цемент раствор
-    краска лак эмаль клей
-    гвоздь шуруп болт гайка
-    молоток пила рубанок дрель
-    отвертка клещи плоскогубцы
-    лопата грабли вилы коса
-    топор тесло стамеска
-    ножницы ножик шило игла
-    нитка пряжа веревка канат
-    цепь трос шнур
-    корзина ведро таз
-    бочка бак цистерна
-    сундук ящик коробка
-    пакет мешок сумка
-    рюкзак чемодан зонт трость
-    зеркало рамка картина
-    фото снимок портрет
-    статуя скульптура фигурка
-    игрушка кукла мячик кубик
-    пазл конструктор мозаика
-    качели горка песочница
-    самокат ролики
-    ворота сетка штанга
-    свисток медаль кубок
-    флаг герб гимн
-    праздник торжество юбилей
-    подарок сюрприз
-    торт пирог пряник конфета
-    шоколад мармелад зефир
-    мороженое печенье вафля
-    каша суп борщ бульон
-    салат закуска гарнир
-    котлета тефтелька соус подлива
-    десерт сладость
-    завтрак обед ужин перекус полдник
-    ресторан кафе столовая
-    меню официант заказ доставка
-    упаковка пакет коробка
-    склад амбар сарай
-    гараж мастерская цех
-    завод фабрика комбинат
-    офис кабинет коридор холл зал
-    класс аудитория
-    лаборатория студия
-    мастерская салон
-    клиника больница
-    аптека лавка бутик киоск
-    рынок ярмарка
-    банк биржа почта телеграф
-    вокзал станция
-    аэропорт порт пристань пирс
-    мост эстакада тоннель
-    перекресток площадь квартал улица
-    проспект бульвар переулок тупик
-    набережная парк сквер
-    зоопарк цирк музей галерея
-    театр кинотеатр концерт зал
-    стадион арена каток бассейн
-    пляж курорт турбаза лагерь
-    деревня село городок поселок
-    столица мегаполис
-    страна держава республика область
-    район округ граница рубеж
-    столик карта глобус компас атлас
-    путеводитель палатка спальник
-    рюкзак фонарик спички котелок
-    поход привал костер
-    рассвет закат зори сумерки
-    полночь полдень восход закат
-    радуга гроза молния гром град
-    ливень морось пороша метель вьюга
-    позёмка буран занос сугроб
-    наледь гололёд изморозь иней роса
-    туман мгла дымка облако туча
-    небо солнце луна месяц звезда
-    планета комета метеор созвездие
-    галактика вселенная космос орбита
-    спутник ракета корабль космонавт пилот
-  `.trim().split(/\s+/).filter(w => w.length === 5);
-
   let WORDS = [];
+  let answer = ANSWER.toLowerCase().replace(/ё/g, 'е');
 
-  // Загрузка внешнего словаря words.txt (одно слово в строке или через пробел)
   async function loadWords() {
     try {
       const res = await fetch('words.txt', { cache: 'no-store' });
@@ -519,25 +331,16 @@
         .map(w => w.trim().toLowerCase().replace(/ё/g, 'е'))
         .filter(w => w.length === 5 && /^[а-я]+$/.test(w));
       WORDS = [...new Set(loaded)];
-      console.log('Внешний словарь загружен:', WORDS.length, 'слов');
-      document.getElementById('subtitle').textContent =
-        `Угадай слово из 5 букв за 6 попыток · словарь: ${WORDS.length} слов`;
+
+      if (!WORDS.includes(answer)) WORDS.push(answer);
+      startGame();
     } catch (e) {
-      console.warn('Не удалось загрузить words.txt, используется резервный словарь:', e);
-      WORDS = [...new Set(FALLBACK_WORDS.map(w => w.replace(/ё/g, 'е')))];
-      document.getElementById('subtitle').textContent =
-        `Угадай слово из 5 букв за 6 попыток · резервный словарь: ${WORDS.length} слов`;
+      console.error('Не удалось загрузить words.txt:', e);
+      showToast('Не удалось загрузить словарь ❌');
     }
-
-    // Гарантируем, что загаданное слово есть в словаре
-    const ans = ANSWER.toLowerCase().replace(/ё/g, 'е');
-    if (!WORDS.includes(ans)) WORDS.push(ans);
-
-    startGame();
   }
 
   const ROWS = 6, COLS = 5;
-  let answer = ANSWER.toLowerCase().replace(/ё/g, 'е');
   let currentRow = 0;
   let currentCol = 0;
   let gameOver = false;
@@ -591,7 +394,6 @@
   }
 
   function startGame() {
-    answer = ANSWER.toLowerCase().replace(/ё/g, 'е');
     currentRow = 0;
     currentCol = 0;
     gameOver = false;
@@ -673,7 +475,6 @@
     else if (/^[а-яё]$/.test(k)) handleKey(k.replace(/ё/g, 'е'));
   });
 
-  // Модальное окно правил
   const modalOverlay = document.getElementById('modalOverlay');
   document.getElementById('infoBtn').addEventListener('click', () => modalOverlay.classList.add('open'));
   document.getElementById('modalClose').addEventListener('click', () => modalOverlay.classList.remove('open'));
