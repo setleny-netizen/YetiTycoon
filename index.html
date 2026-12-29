@@ -67,22 +67,9 @@
     width: 100%;
     flex-shrink: 0;
   }
-
-  .left-slot {
-    display: flex;
-    justify-content: flex-start;
-  }
-
-  .right-slot {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .title-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  .left-slot { display: flex; justify-content: flex-start; }
+  .right-slot { display: flex; justify-content: flex-end; }
+  .title-wrap { display: flex; align-items: center; justify-content: center; }
 
   h1 {
     font-size: clamp(1.1rem, 6vw, 2.2rem);
@@ -98,36 +85,29 @@
     50% { filter: drop-shadow(0 0 22px rgba(245,197,66,0.6)); }
   }
 
-  .icon-btn {
+  .icon-btn, .restart-btn {
     width: clamp(26px, 6.5vw, 32px);
     height: clamp(26px, 6.5vw, 32px);
     border-radius: 50%;
-    border: 1px solid var(--accent-cyan);
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
-    color: var(--accent-cyan);
-    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
-    font-weight: bold; font-style: italic; font-family: Georgia, serif;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
     transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
     line-height: 1; flex-shrink: 0;
   }
+  .icon-btn {
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-size: clamp(0.8rem, 3.2vw, 0.95rem);
+    font-weight: bold; font-style: italic; font-family: Georgia, serif;
+    box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+  }
   .icon-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(125, 211, 252, 0.7); }
-
   .restart-btn {
-    width: clamp(26px, 6.5vw, 32px);
-    height: clamp(26px, 6.5vw, 32px);
-    border-radius: 50%;
     border: 1px solid var(--accent-gold);
-    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--accent-gold);
     font-size: clamp(0.9rem, 3.5vw, 1.05rem);
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
-    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
-    line-height: 1; flex-shrink: 0;
   }
   .restart-btn:hover { transform: scale(1.1) rotate(45deg); box-shadow: 0 0 20px rgba(245, 197, 66, 0.7); }
 
@@ -140,14 +120,15 @@
     flex-shrink: 0;
   }
 
+  /* Поле прижато к верху */
   .board-wrapper {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     width: 100%;
-    min-height: 0;
-    padding: 8px 0;
+    padding: 8px 0 0;
+    margin-top: 6px;
   }
 
   .board {
@@ -158,10 +139,11 @@
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
-    width: min(100%, 380px);
+    width: min(100%, 360px);
     aspect-ratio: 5 / 6;
-    max-height: 100%;
+    max-height: calc(100dvh - 120px);
     justify-content: center;
+    cursor: pointer;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
@@ -286,7 +268,7 @@
   }
   @media (max-height: 560px) {
     .subtitle { display: none; }
-    .board { width: min(100%, 280px); }
+    .board { width: min(100%, 260px); }
     .tile { font-size: clamp(0.85rem, 4vw, 1.3rem); }
   }
 </style>
@@ -385,18 +367,22 @@
     toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 1800);
   }
 
-  function focusInput() {
+  // Открыть клавиатуру
+  function openKeyboard() {
+    if (gameOver) return;
     mobileInput.focus({ preventScroll: true });
     try { mobileInput.click(); } catch(e) {}
   }
 
-  function firstTouchFocus() {
+  // При первом же касании — если фокус не в инпуте, ставим его
+  function firstGestureFocus() {
     if (document.activeElement !== mobileInput && !gameOver) {
-      focusInput();
+      openKeyboard();
     }
   }
-  document.addEventListener('touchstart', firstTouchFocus, { once: true, passive: true });
-  document.addEventListener('click', firstTouchFocus, { once: true });
+  document.addEventListener('touchstart', firstGestureFocus, { passive: true });
+  document.addEventListener('mousedown', firstGestureFocus);
+  document.addEventListener('click', firstGestureFocus);
 
   function startGame() {
     currentRow = 0;
@@ -404,7 +390,11 @@
     gameOver = false;
     mobileInput.value = '';
     buildBoard();
-    focusInput();
+    // Пытаемся открыть сразу
+    openKeyboard();
+    // И повторяем чуть позже (некоторые браузеры)
+    setTimeout(openKeyboard, 100);
+    setTimeout(openKeyboard, 400);
   }
 
   function updateTilesFromInput() {
@@ -440,7 +430,7 @@
   });
 
   boardEl.addEventListener('click', () => {
-    if (!gameOver) focusInput();
+    if (!gameOver) openKeyboard();
   });
 
   function submitGuess() {
@@ -483,7 +473,7 @@
         currentRow++;
         currentCol = 0;
         mobileInput.value = '';
-        focusInput();
+        openKeyboard();
       }
     }, COLS * 120 + 300);
   }
@@ -523,7 +513,7 @@
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !gameOver) focusInput();
+    if (!document.hidden && !gameOver) openKeyboard();
   });
 
   loadWords();
