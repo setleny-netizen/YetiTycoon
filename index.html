@@ -57,23 +57,30 @@
     max-width: 480px;
     height: 100%;
     max-height: 100%;
-    /* Никаких transform/shift */
     transform: none !important;
   }
 
   .top-bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
     width: 100%;
     flex-shrink: 0;
+  }
+
+  .left-slot {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .right-slot {
+    display: flex;
+    justify-content: flex-end;
   }
 
   .title-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex: 1;
     justify-content: center;
   }
 
@@ -287,11 +294,15 @@
 <body>
   <div class="game-container" id="gameContainer">
     <div class="top-bar">
+      <div class="left-slot">
+        <button class="restart-btn" id="restartBtn" title="Новая игра">↻</button>
+      </div>
       <div class="title-wrap">
         <h1>❄ ЛОХМАТЛИ ❄</h1>
+      </div>
+      <div class="right-slot">
         <button class="icon-btn" id="infoBtn" title="Правила">i</button>
       </div>
-      <button class="restart-btn" id="restartBtn" title="Новая игра">↻</button>
     </div>
     <p class="subtitle">Угадай слово из 5 букв за 6 попыток</p>
 
@@ -375,13 +386,10 @@
   }
 
   function focusInput() {
-    // Пытаемся открыть клавиатуру сразу
     mobileInput.focus({ preventScroll: true });
-    // Для iOS — иногда нужен "клик" по input
     try { mobileInput.click(); } catch(e) {}
   }
 
-  // Первый тач по экрану — тоже фокусируем (если браузер заблокировал фокус при загрузке)
   function firstTouchFocus() {
     if (document.activeElement !== mobileInput && !gameOver) {
       focusInput();
