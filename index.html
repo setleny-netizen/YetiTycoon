@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>ЛОХМАТЛИ</title>
-<!-- Telegram WebApp SDK -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
@@ -20,7 +19,11 @@
     --yellow: #f5c542;
     --gray: #3a5a6e;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
   html, body {
     height: 100%;
     overflow: hidden;
@@ -40,10 +43,11 @@
     align-items: center;
     justify-content: flex-start;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    /* Высота берётся из переменной, которую ставит TG WebApp */
     height: var(--tg-viewport-stable-height, 100dvh);
     min-height: var(--tg-viewport-stable-height, 100dvh);
     max-height: var(--tg-viewport-stable-height, 100dvh);
+    user-select: none;
+    -webkit-user-select: none;
   }
   body::before {
     content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
@@ -61,11 +65,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     width: 100%;
     max-width: 480px;
     height: 100%;
-    transform: none !important;
   }
 
   .top-bar {
@@ -100,8 +103,8 @@
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
     line-height: 1; flex-shrink: 0;
+    transition: transform 0.08s ease, box-shadow 0.1s ease, background 0.1s ease;
   }
   .icon-btn {
     border: 1px solid var(--accent-cyan);
@@ -110,14 +113,14 @@
     font-weight: bold; font-style: italic; font-family: Georgia, serif;
     box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
   }
-  .icon-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(125, 211, 252, 0.7); }
+  .icon-btn:active { transform: scale(0.9); box-shadow: 0 0 8px rgba(125, 211, 252, 0.7); }
   .restart-btn {
     border: 1px solid var(--accent-gold);
     color: var(--accent-gold);
     font-size: clamp(0.9rem, 3.5vw, 1.05rem);
     box-shadow: 0 0 12px rgba(245, 197, 66, 0.35);
   }
-  .restart-btn:hover { transform: scale(1.1) rotate(45deg); box-shadow: 0 0 20px rgba(245, 197, 66, 0.7); }
+  .restart-btn:active { transform: scale(0.9) rotate(45deg); box-shadow: 0 0 8px rgba(245, 197, 66, 0.7); }
 
   .subtitle {
     font-size: clamp(0.6rem, 2.4vw, 0.8rem);
@@ -128,6 +131,7 @@
     flex-shrink: 0;
   }
 
+  /* Сетка прижата к верху */
   .board-wrapper {
     flex: 0 0 auto;
     display: flex;
@@ -135,7 +139,7 @@
     justify-content: center;
     width: 100%;
     padding: 8px 0 0;
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .board {
@@ -148,9 +152,8 @@
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
     width: min(100%, 360px);
     aspect-ratio: 5 / 6;
-    max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 120px);
+    max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 260px);
     justify-content: center;
-    cursor: pointer;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
@@ -167,31 +170,64 @@
     font-weight: bold; text-transform: uppercase;
     background: rgba(19, 41, 61, 0.7);
     color: var(--text-main);
-    transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.2s;
-    user-select: none;
+    transition: transform 0.08s ease, border-color 0.12s, box-shadow 0.12s;
   }
-  .tile.filled { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(125, 211, 252, 0.35); animation: pop 0.12s ease; }
-  @keyframes pop { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
-  .tile.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; box-shadow: 0 0 16px rgba(45, 212, 191, 0.5); animation: flip 0.5s ease; }
-  .tile.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; box-shadow: 0 0 16px rgba(245, 197, 66, 0.5); animation: flip 0.5s ease; }
-  .tile.absent { background: linear-gradient(180deg, #3a5a6e, #2a4354); border-color: #3a5a6e; animation: flip 0.5s ease; }
+  .tile.filled { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(125, 211, 252, 0.35); }
+  .tile.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; box-shadow: 0 0 16px rgba(45, 212, 191, 0.5); animation: flip 0.35s ease; }
+  .tile.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; box-shadow: 0 0 16px rgba(245, 197, 66, 0.5); animation: flip 0.35s ease; }
+  .tile.absent { background: linear-gradient(180deg, #3a5a6e, #2a4354); border-color: #3a5a6e; animation: flip 0.35s ease; }
   @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
 
-  /* Скрытый input у нижнего края — не сдвигает экран */
-  .hidden-input {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    font-size: 16px;
-    border: none;
-    background: transparent;
-    color: transparent;
-    caret-color: transparent;
-    z-index: -1;
+  /* Встроенная клавиатура */
+  .keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3px, 1vw, 6px);
+    align-items: center;
+    width: 100%;
+    max-width: 480px;
+    flex-shrink: 0;
+    padding-top: 6px;
   }
+  .key-row {
+    display: flex; justify-content: center;
+    gap: clamp(2px, 0.7vw, 5px);
+    width: 100%;
+  }
+  .key {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 44px;
+    height: clamp(34px, 9.5vh, 48px);
+    padding: 0 1px;
+    border: 1px solid rgba(74, 141, 183, 0.45);
+    border-radius: clamp(5px, 1.5vw, 9px);
+    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
+    color: var(--text-main);
+    font-size: clamp(0.7rem, 3vw, 1rem);
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.04s ease, background 0.06s ease, box-shadow 0.06s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .key:active {
+    transform: scale(0.93);
+    background: linear-gradient(180deg, #3d6b8f 0%, #22415a 100%);
+    box-shadow: 0 0 12px rgba(125, 211, 252, 0.5);
+  }
+  .key.wide {
+    flex: 0 0 auto;
+    min-width: clamp(42px, 11vw, 68px);
+    max-width: none;
+    font-size: clamp(0.55rem, 2.2vw, 0.75rem);
+  }
+  .key.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; }
+  .key.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; color: #1a1a1a; }
+  .key.absent { background: #2a4354; border-color: #2a4354; opacity: 0.45; }
 
   .toast {
     position: fixed; top: clamp(10px, 3vw, 24px); left: 50%;
@@ -201,7 +237,7 @@
     box-shadow: 0 0 25px rgba(125, 211, 252, 0.4);
     padding: 8px 16px; border-radius: 10px;
     font-weight: 600; color: var(--text-main);
-    transition: transform 0.35s ease; z-index: 100;
+    transition: transform 0.25s ease; z-index: 100;
     font-size: clamp(0.72rem, 2.8vw, 0.9rem);
     max-width: 90vw; text-align: center;
   }
@@ -214,7 +250,7 @@
     display: none; align-items: center; justify-content: center;
     z-index: 200; padding: 16px;
   }
-  .modal-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
   .modal {
@@ -225,7 +261,7 @@
     border-radius: 16px;
     padding: clamp(14px, 4.5vw, 22px);
     box-shadow: 0 0 40px rgba(125, 211, 252, 0.25), inset 0 1px 0 rgba(255,255,255,0.06);
-    animation: slideUp 0.3s ease;
+    animation: slideUp 0.25s ease;
   }
   @keyframes slideUp {
     from { transform: translateY(20px); opacity: 0; }
@@ -268,22 +304,24 @@
     color: var(--text-main);
     font-size: clamp(0.75rem, 3vw, 0.9rem);
     font-weight: bold; cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.2s;
   }
-  .modal-close:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
+  .modal-close:active { transform: scale(0.97); border-color: var(--accent-gold); }
 
   @media (max-width: 360px) {
     .tile { font-size: clamp(0.9rem, 4.5vw, 1.3rem); }
+    .key { height: clamp(30px, 8.5vh, 40px); font-size: 0.65rem; }
+    .key.wide { min-width: 38px; font-size: 0.5rem; }
   }
-  @media (max-height: 560px) {
+  @media (max-height: 620px) {
     .subtitle { display: none; }
-    .board { width: min(100%, 260px); }
+    .board { width: min(100%, 300px); max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 220px); }
     .tile { font-size: clamp(0.85rem, 4vw, 1.3rem); }
+    .key { height: clamp(28px, 8vh, 38px); }
   }
 </style>
 </head>
 <body>
-  <div class="game-container" id="gameContainer">
+  <div class="game-container">
     <div class="top-bar">
       <div class="left-slot">
         <button class="restart-btn" id="restartBtn" title="Новая игра">↻</button>
@@ -300,9 +338,9 @@
     <div class="board-wrapper">
       <div class="board" id="board"></div>
     </div>
-  </div>
 
-  <input type="text" id="mobileInput" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+    <div class="keyboard" id="keyboard"></div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -315,15 +353,13 @@
         <div class="legend-row"><div class="swatch yellow">Б</div><span><b>Жёлтый</b> — буква есть в слове, но не на этом месте</span></div>
         <div class="legend-row"><div class="swatch gray">В</div><span><b>Серый</b> — буквы нет в слове</span></div>
       </div>
-      <p>Просто набери слово с клавиатуры телефона и нажми <b>Готово / Enter</b>.</p>
+      <p>Нажимай буквы на экранной клавиатуре внизу. Кнопка <b>Ввод</b> проверяет слово.</p>
       <button class="modal-close" id="modalClose">Понятно</button>
     </div>
   </div>
 
 <script>
   const tg = window.Telegram?.WebApp;
-
-  // ===== Настройка Telegram Mini App =====
   if (tg) {
     tg.ready();
     tg.expand();
@@ -332,7 +368,6 @@
       tg.setHeaderColor?.('#0a1628');
       tg.setBackgroundColor?.('#0a1628');
     }
-    // Не даём TG пересчитывать высоту при открытии клавиатуры
     document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
     tg.onEvent?.('viewportChanged', () => {
       document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
@@ -369,8 +404,8 @@
   let gameOver = false;
 
   const boardEl = document.getElementById('board');
+  const keyboardEl = document.getElementById('keyboard');
   const toastEl = document.getElementById('toast');
-  const mobileInput = document.getElementById('mobileInput');
 
   function buildBoard() {
     boardEl.innerHTML = '';
@@ -387,77 +422,64 @@
     }
   }
 
+  function buildKeyboard() {
+    const rows = [
+      ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
+      ['ф','ы','в','а','п','р','о','л','д','ж','э'],
+      ['ENTER','я','ч','с','м','и','т','ь','б','ю','BACK']
+    ];
+    keyboardEl.innerHTML = '';
+    rows.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'key-row';
+      row.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'key' + (key.length > 1 ? ' wide' : '');
+        btn.textContent = key === 'ENTER' ? 'Ввод' : key === 'BACK' ? '⌫' : key;
+        btn.dataset.key = key;
+        btn.addEventListener('click', () => handleKey(key));
+        rowEl.appendChild(btn);
+      });
+      keyboardEl.appendChild(rowEl);
+    });
+  }
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastEl._timer);
-    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 1500);
   }
-
-  // Открыть клавиатуру
-  function openKeyboard() {
-    if (gameOver) return;
-    mobileInput.focus({ preventScroll: true });
-    try { mobileInput.click(); } catch(e) {}
-  }
-
-  // Первое касание по экрану — открываем клавиатуру (обход блокировки браузера)
-  function firstGestureFocus() {
-    if (document.activeElement !== mobileInput && !gameOver) {
-      openKeyboard();
-    }
-  }
-  document.addEventListener('touchstart', firstGestureFocus, { passive: true });
-  document.addEventListener('mousedown', firstGestureFocus);
-  document.addEventListener('click', firstGestureFocus);
 
   function startGame() {
     currentRow = 0;
     currentCol = 0;
     gameOver = false;
-    mobileInput.value = '';
     buildBoard();
-    // Пытаемся открыть сразу после загрузки
-    openKeyboard();
-    setTimeout(openKeyboard, 150);
-    setTimeout(openKeyboard, 500);
+    document.querySelectorAll('.key').forEach(k => {
+      k.classList.remove('correct', 'present', 'absent');
+    });
   }
 
-  function updateTilesFromInput() {
-    for (let c = 0; c < COLS; c++) {
-      const tile = document.getElementById(`tile-${currentRow}-${c}`);
-      tile.textContent = '';
-      tile.classList.remove('filled');
+  function handleKey(key) {
+    if (gameOver) return;
+    if (key === 'BACK') {
+      if (currentCol > 0) {
+        currentCol--;
+        const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+        tile.textContent = '';
+        tile.classList.remove('filled');
+      }
+      return;
     }
-    const val = mobileInput.value.toLowerCase().replace(/ё/g, 'е');
-    const chars = val.split('');
-    currentCol = Math.min(chars.length, COLS);
-    for (let c = 0; c < currentCol; c++) {
-      const tile = document.getElementById(`tile-${currentRow}-${c}`);
-      tile.textContent = chars[c];
+    if (key === 'ENTER') { submitGuess(); return; }
+    if (currentCol < COLS) {
+      const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+      tile.textContent = key;
       tile.classList.add('filled');
+      currentCol++;
     }
   }
-
-  mobileInput.addEventListener('input', () => {
-    if (gameOver) return;
-    let val = mobileInput.value.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я]/g, '');
-    if (val.length > COLS) val = val.slice(0, COLS);
-    mobileInput.value = val;
-    updateTilesFromInput();
-  });
-
-  mobileInput.addEventListener('keydown', (e) => {
-    if (gameOver) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submitGuess();
-    }
-  });
-
-  boardEl.addEventListener('click', () => {
-    if (!gameOver) openKeyboard();
-  });
 
   function submitGuess() {
     if (currentCol < COLS) { showToast('Слово ещё не набрано! ❄'); return; }
@@ -484,49 +506,41 @@
       setTimeout(() => {
         const tile = document.getElementById(`tile-${currentRow}-${c}`);
         tile.classList.add(result[c]);
-      }, c * 120);
+        updateKeyboard(guess[c], result[c]);
+      }, c * 100);
     }
     setTimeout(() => {
       if (guessStr === answer) {
         gameOver = true;
         showToast('🎉 Победа! Слово: ' + answer.toUpperCase());
-        mobileInput.blur();
       } else if (currentRow === ROWS - 1) {
         gameOver = true;
         showToast('😢 Попытки кончились. Слово: ' + answer.toUpperCase());
-        mobileInput.blur();
       } else {
         currentRow++;
         currentCol = 0;
-        mobileInput.value = '';
-        openKeyboard();
       }
-    }, COLS * 120 + 300);
+    }, COLS * 100 + 250);
+  }
+
+  function updateKeyboard(letter, status) {
+    const key = document.querySelector(`.key[data-key="${letter}"]`);
+    if (!key) return;
+    if (key.classList.contains('correct')) return;
+    if (status === 'correct') { key.classList.remove('present', 'absent'); key.classList.add('correct'); }
+    else if (status === 'present' && !key.classList.contains('correct')) { key.classList.remove('absent'); key.classList.add('present'); }
+    else if (status === 'absent' && !key.classList.contains('correct') && !key.classList.contains('present')) { key.classList.add('absent'); }
   }
 
   document.addEventListener('keydown', (e) => {
-    if (e.target === mobileInput) return;
     if (gameOver) return;
     const k = e.key.toLowerCase();
-    if (k === 'enter') { e.preventDefault(); submitGuess(); }
-    else if (k === 'backspace') {
-      e.preventDefault();
-      let val = mobileInput.value.slice(0, -1);
-      mobileInput.value = val;
-      updateTilesFromInput();
-    } else if (/^[а-яё]$/.test(k)) {
-      e.preventDefault();
-      let val = mobileInput.value + k.replace(/ё/g, 'е');
-      if (val.length <= COLS) {
-        mobileInput.value = val;
-        updateTilesFromInput();
-      }
-    }
+    if (k === 'enter') handleKey('ENTER');
+    else if (k === 'backspace') handleKey('BACK');
+    else if (/^[а-яё]$/.test(k)) handleKey(k.replace(/ё/g, 'е'));
   });
 
-  document.getElementById('restartBtn').addEventListener('click', () => {
-    startGame();
-  });
+  document.getElementById('restartBtn').addEventListener('click', startGame);
 
   const modalOverlay = document.getElementById('modalOverlay');
   document.getElementById('infoBtn').addEventListener('click', () => modalOverlay.classList.add('open'));
@@ -538,10 +552,7 @@
     if (e.key === 'Escape') modalOverlay.classList.remove('open');
   });
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !gameOver) openKeyboard();
-  });
-
+  buildKeyboard();
   loadWords();
 </script>
 </body>
