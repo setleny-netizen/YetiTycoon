@@ -32,7 +32,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     overflow: hidden;
   }
@@ -47,11 +47,23 @@
   }
   @keyframes snowDrift { 0% { transform: translateY(-20%); } 100% { transform: translateY(20%); } }
 
-  .header {
+  .game-container {
     position: relative; z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    max-height: 100%;
+    transition: transform 0.2s ease;
+  }
+
+  .header {
     display: flex; align-items: center; justify-content: center;
     gap: 8px;
-    width: 100%; max-width: 500px;
+    width: 100%;
     flex-shrink: 0;
   }
   h1 {
@@ -85,7 +97,6 @@
   .info-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(125, 211, 252, 0.7); }
 
   .subtitle {
-    position: relative; z-index: 1;
     font-size: clamp(0.6rem, 2.4vw, 0.8rem);
     color: var(--text-muted);
     margin-top: 2px;
@@ -94,8 +105,17 @@
     flex-shrink: 0;
   }
 
+  .board-wrapper {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 0;
+  }
+
   .board {
-    position: relative; z-index: 1;
     display: grid; grid-template-rows: repeat(6, 1fr);
     gap: clamp(3px, 1.2vw, 7px);
     padding: clamp(6px, 2vw, 14px);
@@ -104,8 +124,7 @@
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
     width: min(100%, 380px);
-    flex: 1 1 auto;
-    min-height: 0;
+    aspect-ratio: 5 / 6;
     max-height: 100%;
     justify-content: center;
   }
@@ -134,49 +153,27 @@
   .tile.absent { background: linear-gradient(180deg, #3a5a6e, #2a4354); border-color: #3a5a6e; animation: flip 0.5s ease; }
   @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
 
-  .keyboard {
-    position: relative; z-index: 1;
-    display: flex; flex-direction: column;
-    gap: clamp(3px, 1vw, 6px);
+  .footer {
+    display: flex;
+    justify-content: center;
     align-items: center;
-    width: 100%; max-width: 480px;
+    width: 100%;
+    padding-bottom: 4px;
     flex-shrink: 0;
   }
-  .key-row {
-    display: flex; justify-content: center;
-    gap: clamp(2px, 0.7vw, 5px);
-    width: 100%;
-  }
-  .key {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 44px;
-    height: clamp(32px, 9.5vh, 48px);
-    padding: 0 1px;
-    border: 1px solid rgba(74, 141, 183, 0.4);
-    border-radius: clamp(5px, 1.5vw, 9px);
+
+  .restart {
+    padding: clamp(7px, 2vw, 11px) clamp(16px, 5vw, 26px);
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    border-radius: 10px;
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--text-main);
-    font-size: clamp(0.65rem, 2.8vw, 0.95rem);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
-    text-transform: uppercase;
-    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(0.72rem, 2.8vw, 0.9rem);
+    font-weight: bold; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-    touch-action: manipulation;
   }
-  .key:hover { background: linear-gradient(180deg, #356080 0%, #22415a 100%); box-shadow: 0 0 14px rgba(125, 211, 252, 0.35); }
-  .key:active { transform: scale(0.94); }
-  .key.wide {
-    flex: 0 0 auto;
-    min-width: clamp(40px, 11vw, 68px);
-    max-width: none;
-    font-size: clamp(0.52rem, 2vw, 0.72rem);
-  }
-  .key.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; }
-  .key.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; color: #1a1a1a; }
-  .key.absent { background: #2a4354; border-color: #2a4354; opacity: 0.5; }
+  .restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
 
   .toast {
     position: fixed; top: clamp(10px, 3vw, 24px); left: 50%;
@@ -191,21 +188,6 @@
     max-width: 90vw; text-align: center;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
-
-  .restart {
-    position: relative; z-index: 1;
-    padding: clamp(7px, 2vw, 11px) clamp(16px, 5vw, 26px);
-    border: 1px solid rgba(125, 211, 252, 0.5);
-    border-radius: 10px;
-    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
-    color: var(--text-main);
-    font-size: clamp(0.72rem, 2.8vw, 0.9rem);
-    font-weight: bold; cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.2s;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
-    flex-shrink: 0;
-  }
-  .restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
 
   .modal-overlay {
     position: fixed; inset: 0;
@@ -272,30 +254,51 @@
   }
   .modal-close:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
 
+  /* Скрытое поле для мобильной клавиатуры */
+  .hidden-input {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    font-size: 16px; /* чтобы iOS не зумил */
+    border: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    pointer-events: none;
+  }
+
   @media (max-width: 360px) {
-    .key { height: clamp(28px, 8.5vh, 38px); font-size: 0.62rem; }
-    .key.wide { min-width: 36px; font-size: 0.48rem; }
     .tile { font-size: clamp(0.9rem, 4.5vw, 1.3rem); }
   }
   @media (max-height: 560px) {
-    body { padding: 4px 8px 4px; }
     .subtitle { display: none; }
     .board { width: min(100%, 280px); }
     .tile { font-size: clamp(0.85rem, 4vw, 1.3rem); }
-    .key { height: clamp(26px, 8vh, 36px); }
   }
 </style>
 </head>
 <body>
-  <div class="header">
-    <h1>❄ ЛОХМАТЛИ ❄</h1>
-    <button class="info-btn" id="infoBtn" title="Правила">i</button>
-  </div>
-  <p class="subtitle">Угадай слово из 5 букв за 6 попыток</p>
+  <div class="game-container" id="gameContainer">
+    <div class="header">
+      <h1>❄ ЛОХМАТЛИ ❄</h1>
+      <button class="info-btn" id="infoBtn" title="Правила">i</button>
+    </div>
+    <p class="subtitle">Угадай слово из 5 букв за 6 попыток</p>
 
-  <div class="board" id="board"></div>
-  <div class="keyboard" id="keyboard"></div>
-  <button class="restart" onclick="startGame()">Новая игра</button>
+    <div class="board-wrapper">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="footer">
+      <button class="restart" onclick="startGame()">Новая игра</button>
+    </div>
+  </div>
+
+  <input type="text" id="mobileInput" class="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+
   <div class="toast" id="toast"></div>
 
   <div class="modal-overlay" id="modalOverlay">
@@ -307,15 +310,12 @@
         <div class="legend-row"><div class="swatch yellow">Б</div><span><b>Жёлтый</b> — буква есть в слове, но не на этом месте</span></div>
         <div class="legend-row"><div class="swatch gray">В</div><span><b>Серый</b> — буквы нет в слове</span></div>
       </div>
-      <p>Можно вводить буквы с экранной клавиатуры или с обычной. Нажми <b>Ввод</b> (Enter), чтобы проверить слово.</p>
+      <p>Просто набери слово с клавиатуры телефона и нажми <b>Готово / Enter</b>.</p>
       <button class="modal-close" id="modalClose">Понятно</button>
     </div>
   </div>
 
 <script>
-  // ============================================
-  //  ЗДЕСЬ МЕНЯЕМ ЗАГАДАННОЕ СЛОВО (5 букв)
-  // ============================================
   const ANSWER = "океан";
 
   let WORDS = [];
@@ -346,8 +346,9 @@
   let gameOver = false;
 
   const boardEl = document.getElementById('board');
-  const keyboardEl = document.getElementById('keyboard');
   const toastEl = document.getElementById('toast');
+  const mobileInput = document.getElementById('mobileInput');
+  const gameContainer = document.getElementById('gameContainer');
 
   function buildBoard() {
     boardEl.innerHTML = '';
@@ -364,28 +365,6 @@
     }
   }
 
-  function buildKeyboard() {
-    const rows = [
-      ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
-      ['ф','ы','в','а','п','р','о','л','д','ж','э'],
-      ['ENTER','я','ч','с','м','и','т','ь','б','ю','BACK']
-    ];
-    keyboardEl.innerHTML = '';
-    rows.forEach(row => {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'key-row';
-      row.forEach(key => {
-        const btn = document.createElement('button');
-        btn.className = 'key' + (key.length > 1 ? ' wide' : '');
-        btn.textContent = key === 'ENTER' ? 'Ввод' : key === 'BACK' ? '⌫' : key;
-        btn.dataset.key = key;
-        btn.addEventListener('click', () => handleKey(key));
-        rowEl.appendChild(btn);
-      });
-      keyboardEl.appendChild(rowEl);
-    });
-  }
-
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
@@ -397,31 +376,65 @@
     currentRow = 0;
     currentCol = 0;
     gameOver = false;
+    mobileInput.value = '';
     buildBoard();
-    document.querySelectorAll('.key').forEach(k => {
-      k.classList.remove('correct', 'present', 'absent');
-    });
+    mobileInput.focus();
   }
 
-  function handleKey(key) {
-    if (gameOver) return;
-    if (key === 'BACK') {
-      if (currentCol > 0) {
-        currentCol--;
-        const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-        tile.textContent = '';
-        tile.classList.remove('filled');
-      }
-      return;
+  function updateTilesFromInput() {
+    // Очищаем строку
+    for (let c = 0; c < COLS; c++) {
+      const tile = document.getElementById(`tile-${currentRow}-${c}`);
+      tile.textContent = '';
+      tile.classList.remove('filled');
     }
-    if (key === 'ENTER') { submitGuess(); return; }
-    if (currentCol < COLS) {
-      const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-      tile.textContent = key;
+    const val = mobileInput.value.toLowerCase().replace(/ё/g, 'е');
+    const chars = val.split('');
+    currentCol = Math.min(chars.length, COLS);
+    for (let c = 0; c < currentCol; c++) {
+      const tile = document.getElementById(`tile-${currentRow}-${c}`);
+      tile.textContent = chars[c];
       tile.classList.add('filled');
-      currentCol++;
     }
   }
+
+  mobileInput.addEventListener('input', () => {
+    if (gameOver) return;
+    // Оставляем только русские буквы, максимум 5
+    let val = mobileInput.value.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я]/g, '');
+    if (val.length > COLS) val = val.slice(0, COLS);
+    mobileInput.value = val;
+    updateTilesFromInput();
+  });
+
+  mobileInput.addEventListener('keydown', (e) => {
+    if (gameOver) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitGuess();
+    }
+  });
+
+  // При фокусе поднимаем контейнер, если клавиатура перекрывает
+  function adjustForKeyboard() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const keyboardHeight = window.innerHeight - vv.height;
+    if (keyboardHeight > 80) {
+      gameContainer.style.transform = `translateY(-${Math.min(keyboardHeight / 2, 120)}px)`;
+    } else {
+      gameContainer.style.transform = 'translateY(0)';
+    }
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', adjustForKeyboard);
+    window.visualViewport.addEventListener('scroll', adjustForKeyboard);
+  }
+
+  // Клик по полю возвращает фокус на скрытый инпут (открывает клавиатуру)
+  boardEl.addEventListener('click', () => {
+    if (!gameOver) mobileInput.focus();
+  });
 
   function submitGuess() {
     if (currentCol < COLS) { showToast('Слово ещё не набрано! ❄'); return; }
@@ -448,31 +461,45 @@
       setTimeout(() => {
         const tile = document.getElementById(`tile-${currentRow}-${c}`);
         tile.classList.add(result[c]);
-        updateKeyboard(guess[c], result[c]);
       }, c * 120);
     }
     setTimeout(() => {
-      if (guessStr === answer) { gameOver = true; showToast('🎉 Победа! Слово: ' + answer.toUpperCase()); }
-      else if (currentRow === ROWS - 1) { gameOver = true; showToast('😢 Попытки кончились. Слово: ' + answer.toUpperCase()); }
-      else { currentRow++; currentCol = 0; }
+      if (guessStr === answer) {
+        gameOver = true;
+        showToast('🎉 Победа! Слово: ' + answer.toUpperCase());
+        mobileInput.blur();
+      } else if (currentRow === ROWS - 1) {
+        gameOver = true;
+        showToast('😢 Попытки кончились. Слово: ' + answer.toUpperCase());
+        mobileInput.blur();
+      } else {
+        currentRow++;
+        currentCol = 0;
+        mobileInput.value = '';
+        mobileInput.focus();
+      }
     }, COLS * 120 + 300);
   }
 
-  function updateKeyboard(letter, status) {
-    const key = document.querySelector(`.key[data-key="${letter}"]`);
-    if (!key) return;
-    if (key.classList.contains('correct')) return;
-    if (status === 'correct') { key.classList.remove('present', 'absent'); key.classList.add('correct'); }
-    else if (status === 'present' && !key.classList.contains('correct')) { key.classList.remove('absent'); key.classList.add('present'); }
-    else if (status === 'absent' && !key.classList.contains('correct') && !key.classList.contains('present')) { key.classList.add('absent'); }
-  }
-
+  // Физическая клавиатура (для ПК) тоже работает
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target === mobileInput) return;
+    if (gameOver) return;
     const k = e.key.toLowerCase();
-    if (k === 'enter') handleKey('ENTER');
-    else if (k === 'backspace') handleKey('BACK');
-    else if (/^[а-яё]$/.test(k)) handleKey(k.replace(/ё/g, 'е'));
+    if (k === 'enter') { e.preventDefault(); submitGuess(); }
+    else if (k === 'backspace') {
+      e.preventDefault();
+      let val = mobileInput.value.slice(0, -1);
+      mobileInput.value = val;
+      updateTilesFromInput();
+    } else if (/^[а-яё]$/.test(k)) {
+      e.preventDefault();
+      let val = mobileInput.value + k.replace(/ё/g, 'е');
+      if (val.length <= COLS) {
+        mobileInput.value = val;
+        updateTilesFromInput();
+      }
+    }
   });
 
   const modalOverlay = document.getElementById('modalOverlay');
@@ -485,7 +512,6 @@
     if (e.key === 'Escape') modalOverlay.classList.remove('open');
   });
 
-  buildKeyboard();
   loadWords();
 </script>
 </body>
