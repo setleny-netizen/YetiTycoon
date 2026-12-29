@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛОХМАТЛИ</title>
+<style>
+  :root {
+    --bg-dark: #0a1628;
+    --bg-panel: #13293d;
+    --bg-panel-2: #1a3a52;
+    --border-blue: #4a8db7;
+    --accent-cyan: #7dd3fc;
+    --accent-gold: #f5c542;
+    --text-main: #e8f1f8;
+    --text-muted: #8baec4;
+    --green: #2dd4bf;
+    --yellow: #f5c542;
+    --gray: #3a5a6e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(125, 211, 252, 0.15), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(245, 197, 66, 0.10), transparent 40%),
+      linear-gradient(160deg, #0a1628 0%, #0d1f35 50%, #12283a 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "❄ ❅ ❆ ❄ ❅ ❆ ❄ ❅ ❆";
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    font-size: 2rem; color: rgba(125, 211, 252, 0.06);
+    letter-spacing: 80px; line-height: 180px;
+    pointer-events: none;
+    animation: snowDrift 30s linear infinite;
+    z-index: 0;
+  }
+  @keyframes snowDrift { 0% { transform: translateY(-20%); } 100% { transform: translateY(20%); } }
+
+  /* Шапка с заголовком и кнопкой i */
+  .header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 2.4rem;
+    letter-spacing: 5px;
+    background: linear-gradient(90deg, #7dd3fc, #e8f1f8, #f5c542);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: glow 3s ease-in-out infinite;
+    text-shadow: 0 0 30px rgba(125, 211, 252, 0.3);
+  }
+  @keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(125,211,252,0.6)); }
+    50% { filter: drop-shadow(0 0 22px rgba(245,197,66,0.6)); }
+  }
+
+  .info-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-cyan);
+    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
+    color: var(--accent-cyan);
+    font-size: 1rem;
+    font-weight: bold;
+    font-style: italic;
+    font-family: Georgia, serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    line-height: 1;
+  }
+  .info-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(125, 211, 252, 0.7);
+    background: linear-gradient(180deg, #356080 0%, #22415a 100%);
+  }
+
+  .subtitle {
+    position: relative; z-index: 1;
+    font-size: 0.9rem; color: var(--text-muted);
+    margin-bottom: 22px; letter-spacing: 1px;
+  }
+
+  .board {
+    position: relative; z-index: 1;
+    display: grid; grid-template-rows: repeat(6, 1fr); gap: 8px; margin-bottom: 24px;
+    padding: 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
+    border: 1px solid rgba(74, 141, 183, 0.5);
+    box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .tile {
+    width: 62px; height: 62px; border: 2px solid rgba(74, 141, 183, 0.45);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; font-weight: bold; text-transform: uppercase;
+    background: rgba(19, 41, 61, 0.7); color: var(--text-main);
+    transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.2s;
+  }
+  .tile.filled { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(125, 211, 252, 0.35); animation: pop 0.12s ease; }
+  @keyframes pop { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
+  .tile.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; box-shadow: 0 0 16px rgba(45, 212, 191, 0.5); animation: flip 0.5s ease; }
+  .tile.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; box-shadow: 0 0 16px rgba(245, 197, 66, 0.5); animation: flip 0.5s ease; }
+  .tile.absent { background: linear-gradient(180deg, #3a5a6e, #2a4354); border-color: #3a5a6e; animation: flip 0.5s ease; }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+
+  .keyboard { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .key-row { display: flex; gap: 6px; }
+  .key {
+    min-width: 42px; height: 52px; padding: 0 8px;
+    border: 1px solid rgba(74, 141, 183, 0.4); border-radius: 10px;
+    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
+    color: var(--text-main); font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    text-transform: uppercase; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .key:hover { background: linear-gradient(180deg, #356080 0%, #22415a 100%); box-shadow: 0 0 14px rgba(125, 211, 252, 0.35); }
+  .key:active { transform: scale(0.94); }
+  .key.wide { min-width: 70px; font-size: 0.78rem; }
+  .key.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; }
+  .key.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; color: #1a1a1a; }
+  .key.absent { background: #2a4354; border-color: #2a4354; opacity: 0.5; }
+
+  .toast {
+    position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-120px);
+    background: linear-gradient(180deg, #1e3a52, #12283a);
+    border: 1px solid var(--accent-cyan); box-shadow: 0 0 25px rgba(125, 211, 252, 0.4);
+    padding: 12px 26px; border-radius: 12px; font-weight: 600; color: var(--text-main);
+    transition: transform 0.35s ease; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .restart {
+    position: relative; z-index: 1;
+    margin-top: 20px; padding: 13px 30px;
+    border: 1px solid rgba(125, 211, 252, 0.5); border-radius: 12px;
+    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
+    color: var(--text-main); font-size: 1rem; font-weight: bold; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(125, 211, 252, 0.35); border-color: var(--accent-gold); }
+
+  /* Модальное окно правил */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5, 12, 22, 0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    max-width: 440px;
+    width: 100%;
+    background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
+    border: 1px solid rgba(74, 141, 183, 0.6);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(125, 211, 252, 0.25), inset 0 1px 0 rgba(255,255,255,0.06);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal h2 {
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    color: var(--accent-cyan);
+    text-align: center;
+  }
+
+  .modal p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    margin-bottom: 14px;
+  }
+
+  .color-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.88rem;
+    color: var(--text-main);
+  }
+  .swatch {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 1rem;
+    color: #fff;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .swatch.green { background: linear-gradient(180deg, #2dd4bf, #14b8a6); }
+  .swatch.yellow { background: linear-gradient(180deg, #f5c542, #d68910); color: #1a1a1a; }
+  .swatch.gray { background: linear-gradient(180deg, #3a5a6e, #2a4354); }
+
+  .modal-close {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .modal-close:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(125, 211, 252, 0.35);
+    border-color: var(--accent-gold);
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>❄ ЛОХМАТЛИ ❄</h1>
+    <button class="info-btn" id="infoBtn" title="Правила">i</button>
+  </div>
+  <p class="subtitle">Угадай слово из 5 букв за 6 попыток</p>
+
+  <div class="board" id="board"></div>
+  <div class="keyboard" id="keyboard"></div>
+  <button class="restart" onclick="startGame()">Новая игра</button>
+  <div class="toast" id="toast"></div>
+
+  <!-- Модальное окно правил -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>❄ Правила игры ❄</h2>
+      <p>Нужно угадать слово из <b>5 букв</b> за <b>6 попыток</b>. После каждой попытки буквы подсвечиваются цветом:</p>
+      <div class="color-legend">
+        <div class="legend-row">
+          <div class="swatch green">А</div>
+          <span><b>Зелёный</b> — буква на своём месте</span>
+        </div>
+        <div class="legend-row">
+          <div class="swatch yellow">Б</div>
+          <span><b>Жёлтый</b> — буква есть в слове, но не на этом месте</span>
+        </div>
+        <div class="legend-row">
+          <div class="swatch gray">В</div>
+          <span><b>Серый</b> — буквы нет в слове</span>
+        </div>
+      </div>
+      <p>Можно вводить буквы с экранной клавиатуры или с обычной. Нажми <b>Ввод</b> (Enter), чтобы проверить слово.</p>
+      <button class="modal-close" id="modalClose">Понятно</button>
+    </div>
+  </div>
+
+<script>
+  // ============================================
+  //  ЗДЕСЬ МЕНЯЕМ ЗАГАДАННОЕ СЛОВО (5 букв)
+  // ============================================
+  const ANSWER = "океан";
+
+  // Встроенный словарь для проверки ввода
+  const WORDS_RAW = `
+    книга столы вода город земля время дело слово место право
+    лицо друг глаз рука сила огонь хлеб моря поля океан
+    зима весна лето осень ветер снега трава цветы дерево птица
+    берег волна гора река озеро поле лесок кусты листья
+    ночка утро день вечер сутки месяц звезда луна солнце небо
+    облак туман дождя грозы снежок мороз метель вьюга иней
+    холод тепло жара пламя дымок пепел угли искра
+    свет тень тьма блеск отблеск сиянье свеча лампа
+    свечи окно дверь стена крыша полы потолок угол
+    мебель стол стул кровать шкаф полка диван кресло
+    кухня ванна баня сауна печка плита чайник чашка
+    ложка вилка ножик тарелка блюдце миска кастрюля
+    еда хлеб масло сырок творог молоко сливки сметана
+    мясо рыба птица овощи фрукты ягода орех грибок
+    яблоко груша слива вишня арбуз дыня лимон банан
+    картофель морковь капуста огурец томат перец лук чеснок
+    сахар соль перец специя соус уксус майонез мед
+    напиток вода сок чай кофе квас компот морс
+    посуда чашка кружка бокал рюмка стакан бутылка
+    одежда куртка брюки джинсы рубашка футболка свитер
+    шарф шапка перчатки носки туфли ботинки сапоги
+    валенки кеды кроссовки обувь ремень сумка
+    человек мужчина женщина ребёнок девочка мальчик
+    старик старуха юноша девушка друг подруга сосед
+    семья мама папа дочка сынок брат сестра дедушка
+    бабушка внучка внучек тётя дядя племяш родич
+    работа служба дело труд занятие профессия
+    школа садик класс урок учитель ученик доска
+    парта книга тетрадь ручка карандаш линейка
+    ластик краски кисточка альбом папка портфель
+    город село деревня улица площадь проспект
+    дорога тропа шоссе трасса путь маршрут
+    машина автобус трамвай троллейбус метро поезд
+    самолет вертолет корабль лодка катер яхта плот
+    велосипед самокат лыжи санки коньки
+    магазин ларек рынок базар киоск палатка
+    аптека больница поликлиника доктор врач медбрат
+    сестра лекарь таблетка микстура укол пластырь
+    спорт игра футбол хоккей теннис шахматы шашки
+    бегун прыжок метанье плаванье забег эстафета
+    мячик шайба ракетка клюшка сетка кольцо
+    музыка песня танец нота скрипка гитара
+    пианино рояль баян труба флейта барабан
+    театр кино сцена актёр актриса занавес
+    зритель билет сеанс фильм спектакль пьеса
+    книга повесть рассказ роман стишок сказка
+    поэма басня былина легенда миф притча
+    газета журнал письмо записка открытка
+    телефон комп модель экран кнопка звонок
+    интернет сайт почта чатик форум блог
+    деньги рубль копейка монета купюра банкнота
+    кошелек карта банк кредит вклад процент
+    магазин цена скидка товар покупка чек
+    работа отдых сон досуг праздник отпуск
+    каникул выходной будни утро вечер
+    погода климат природа стихия сезон
+    животное зверь собака кошка мышка крыса
+    заяц кролик белка лиса волк медведь
+    тигр лев слон зебра жираф олень лось
+    кабан коза овца баран бык корова
+    лошадь конь пони осёл мул верблюд
+    курица петух утка гусь индюк голубь
+    ворона сорока воробей синица снегирь
+    ласточка стриж сова филин орёл сокол
+    ястреб коршун чайка крачка цапля аист
+    журавль дятел кукушка соловей дрозд
+    змея уж гадюка ящерица черепаха
+    лягушка жаба тритон саламандра
+    рыбка щука окунь карась карп лещ
+    сом налим судак треска сельдь
+    кит дельфин акула скат осьминог
+    краб рак креветка мидия устрица
+    улитка слизень червяк пиявка
+    пчела оса шмель муравей комар муха
+    бабочка моль жук клоп блоха
+    паук клещ скорпион
+    растение цветок трава куст дерево
+    листва ветка сучок ствол корень
+    семя плод почка цвет шишка
+    берёза осина тополь клён ясень
+    дуб бук граб вяз липа
+    ель сосна пихта кедр лиственница
+    ива верба рябина черёмуха калина
+    сирень жасмин роза тюльпан пион
+    ромашка василёк колокольчик незабудка
+    гвоздика астра георгин нарцисс
+    ландыш подснежник фиалка примула
+    гриб опёнок лисичка маслёнок
+    подосиновик подберёзовик боровик груздь
+    время утро полдень вечер ночка
+    сутки неделя месяц год век
+    эпоха пора мгновенье момент миг
+    начало конец середина край
+    прошлое сейчас будущее
+    дом жилище квартира здание
+    этаж подъезд лестница лифт
+    крыльцо веранда терраса балкон
+    сад огород дача участок забор
+    калитка ворота дверца
+    пещера грот нора дупло гнездо
+    берлога логово лёжка
+    остров полуостров материк
+    пустыня степь лесостепь тундра тайга
+    болото топь трясина
+    ущелье каньон овраг балка
+    равнина низина возвышенность
+    холм курган сопка вулкан
+    скала утёс камень валун глыба
+    песок глина почва грунт
+    минерал металл руда порода
+    золото серебро медь бронза
+    железо сталь чугун олово
+    свинец цинк никель алюминий
+    стекло пластик резина
+    бумага картон ткань кожа
+    дерево фанера
+    кирпич бетон цемент раствор
+    краска лак эмаль клей
+    гвоздь шуруп болт гайка
+    молоток пила рубанок дрель
+    отвертка клещи плоскогубцы
+    лопата грабли вилы коса
+    топор тесло стамеска
+    ножницы ножик шило игла
+    нитка пряжа веревка канат
+    цепь трос шнур
+    корзина ведро таз
+    бочка бак цистерна
+    сундук ящик коробка
+    пакет мешок сумка
+    рюкзак чемодан
+    зонт трость
+    зеркало рамка картина
+    фото снимок портрет
+    статуя скульптура фигурка
+    игрушка кукла мячик кубик
+    пазл конструктор мозаика
+    качели горка песочница
+    велосипед самокат ролики
+    коньки лыжи санки
+    ворота сетка штанга
+    свисток медаль кубок
+    флаг герб гимн
+    праздник торжество юбилей
+    подарок сюрприз
+    торт пирог пряник конфета
+    шоколад мармелад зефир
+    мороженое печенье вафля
+    каша суп борщ бульон
+    салат закуска гарнир
+    котлета тефтелька
+    соус подлива
+    десерт сладость
+    завтрак обед ужин
+    перекус полдник
+    ресторан кафе столовая
+    меню официант
+    заказ доставка
+    упаковка пакет коробка
+    склад амбар сарай
+    гараж мастерская цех
+    завод фабрика комбинат
+    офис кабинет
+    коридор холл зал
+    класс аудитория
+    лаборатория студия
+    мастерская салон
+    клиника больница
+    аптека
+    магазин лавка
+    бутик киоск
+    рынок ярмарка
+    банк биржа
+    почта телеграф
+    вокзал станция
+    аэропорт порт
+    пристань пирс
+    мост эстакада
+    тоннель
+    дорога тропа
+    перекресток площадь
+    квартал улица
+    проспект бульвар
+    переулок тупик
+    набережная
+    парк сквер
+    сад ботанический
+    зоопарк цирк
+    музей галерея
+    театр кинотеатр
+    концерт зал
+    стадион арена
+    каток бассейн
+    пляж курорт
+    турбаза лагерь
+    дача
+    деревня село
+    городок поселок
+    столица мегаполис
+    страна держава
+    республика область
+    район округ
+    граница рубеж
+    столик
+    карта глобус
+    компас
+    атлас
+    путеводитель
+    палатка спальник
+    рюкзак
+    фонарик
+    спички
+    котелок
+    компас
+    карта
+    поход
+    привал
+    костер
+    палатка
+    рассвет
+    закат
+    зори
+    сумерки
+    ночка
+    полночь
+    полдень
+    восход
+    закат
+    радуга
+    гроза
+    молния
+    гром
+    град
+    ливень
+    морось
+    пороша
+    метель
+    вьюга
+    позёмка
+    буран
+    занос
+    сугроб
+    наледь
+    гололёд
+    изморозь
+    иней
+    роса
+    туман
+    мгла
+    дымка
+    облако
+    туча
+    небо
+    солнце
+    луна
+    месяц
+    звезда
+    планета
+    комета
+    метеор
+    созвездие
+    галактика
+    вселенная
+    космос
+    орбита
+    спутник
+    ракета
+    корабль
+    космонавт
+    пилот
+  `.trim().split(/\s+/).filter(w => w.length === 5);
+
+  const WORDS = [...new Set(WORDS_RAW)];
+
+  // На всякий случай добавляем ответ в словарь, чтобы его можно было ввести
+  if (!WORDS.includes(ANSWER.toLowerCase())) WORDS.push(ANSWER.toLowerCase());
+
+  const ROWS = 6, COLS = 5;
+  let answer = ANSWER.toLowerCase();
+  let currentRow = 0;
+  let currentCol = 0;
+  let gameOver = false;
+
+  const boardEl = document.getElementById('board');
+  const keyboardEl = document.getElementById('keyboard');
+  const toastEl = document.getElementById('toast');
+
+  function buildBoard() {
+    boardEl.innerHTML = '';
+    for (let r = 0; r < ROWS; r++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      for (let c = 0; c < COLS; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.id = `tile-${r}-${c}`;
+        row.appendChild(tile);
+      }
+      boardEl.appendChild(row);
+    }
+  }
+
+  function buildKeyboard() {
+    const rows = [
+      ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
+      ['ф','ы','в','а','п','р','о','л','д','ж','э'],
+      ['ENTER','я','ч','с','м','и','т','ь','б','ю','BACK']
+    ];
+    keyboardEl.innerHTML = '';
+    rows.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'key-row';
+      row.forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'key' + (key.length > 1 ? ' wide' : '');
+        btn.textContent = key === 'ENTER' ? 'Ввод' : key === 'BACK' ? '⌫' : key;
+        btn.dataset.key = key;
+        btn.addEventListener('click', () => handleKey(key));
+        rowEl.appendChild(btn);
+      });
+      keyboardEl.appendChild(rowEl);
+    });
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function startGame() {
+    answer = ANSWER.toLowerCase();
+    currentRow = 0;
+    currentCol = 0;
+    gameOver = false;
+    buildBoard();
+    document.querySelectorAll('.key').forEach(k => {
+      k.classList.remove('correct', 'present', 'absent');
+    });
+  }
+
+  function handleKey(key) {
+    if (gameOver) return;
+    if (key === 'BACK') {
+      if (currentCol > 0) {
+        currentCol--;
+        const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+        tile.textContent = '';
+        tile.classList.remove('filled');
+      }
+      return;
+    }
+    if (key === 'ENTER') { submitGuess(); return; }
+    if (currentCol < COLS) {
+      const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+      tile.textContent = key;
+      tile.classList.add('filled');
+      currentCol++;
+    }
+  }
+
+  function submitGuess() {
+    if (currentCol < COLS) { showToast('Слово ещё не набрано! ❄'); return; }
+    const guess = [];
+    for (let c = 0; c < COLS; c++) {
+      guess.push(document.getElementById(`tile-${currentRow}-${c}`).textContent.toLowerCase());
+    }
+    const guessStr = guess.join('');
+    if (!WORDS.includes(guessStr)) { showToast('Слова нет в списке 😕'); return; }
+
+    const result = Array(COLS).fill('absent');
+    const answerChars = answer.split('');
+    const used = Array(COLS).fill(false);
+    for (let i = 0; i < COLS; i++) {
+      if (guess[i] === answerChars[i]) { result[i] = 'correct'; used[i] = true; }
+    }
+    for (let i = 0; i < COLS; i++) {
+      if (result[i] === 'correct') continue;
+      for (let j = 0; j < COLS; j++) {
+        if (!used[j] && guess[i] === answerChars[j]) { result[i] = 'present'; used[j] = true; break; }
+      }
+    }
+    for (let c = 0; c < COLS; c++) {
+      setTimeout(() => {
+        const tile = document.getElementById(`tile-${currentRow}-${c}`);
+        tile.classList.add(result[c]);
+        updateKeyboard(guess[c], result[c]);
+      }, c * 120);
+    }
+    setTimeout(() => {
+      if (guessStr === answer) { gameOver = true; showToast('🎉 Победа! Слово: ' + answer.toUpperCase()); }
+      else if (currentRow === ROWS - 1) { gameOver = true; showToast('😢 Попытки кончились. Слово: ' + answer.toUpperCase()); }
+      else { currentRow++; currentCol = 0; }
+    }, COLS * 120 + 300);
+  }
+
+  function updateKeyboard(letter, status) {
+    const key = document.querySelector(`.key[data-key="${letter}"]`);
+    if (!key) return;
+    if (key.classList.contains('correct')) return;
+    if (status === 'correct') { key.classList.remove('present', 'absent'); key.classList.add('correct'); }
+    else if (status === 'present' && !key.classList.contains('correct')) { key.classList.remove('absent'); key.classList.add('present'); }
+    else if (status === 'absent' && !key.classList.contains('correct') && !key.classList.contains('present')) { key.classList.add('absent'); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'enter') handleKey('ENTER');
+    else if (k === 'backspace') handleKey('BACK');
+    else if (/^[а-яё]$/.test(k)) handleKey(k);
+  });
+
+  // Модальное окно правил
+  const modalOverlay = document.getElementById('modalOverlay');
+  document.getElementById('infoBtn').addEventListener('click', () => {
+    modalOverlay.classList.add('open');
+  });
+  document.getElementById('modalClose').addEventListener('click', () => {
+    modalOverlay.classList.remove('open');
+  });
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') modalOverlay.classList.remove('open');
+  });
+
+  buildKeyboard();
+  startGame();
+</script>
+</body>
+</html>
