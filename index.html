@@ -65,7 +65,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     width: 100%;
     max-width: 480px;
     height: 100%;
@@ -131,14 +131,15 @@
     flex-shrink: 0;
   }
 
+  /* Сетка прижата к верху */
   .board-wrapper {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
     display: flex;
     align-items: flex-start;
     justify-content: center;
     width: 100%;
-    padding: 8px 0 0;
-    margin-top: 4px;
+    padding: 4px 0 0;
+    min-height: 0;
   }
 
   .board {
@@ -151,7 +152,7 @@
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
     width: min(84%, 270px);
     aspect-ratio: 5 / 6;
-    max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 280px);
+    max-height: 100%;
     justify-content: center;
   }
   .row {
@@ -165,7 +166,6 @@
     border: 2px solid rgba(74, 141, 183, 0.45);
     border-radius: clamp(4px, 1.4vw, 8px);
     display: flex; align-items: center; justify-content: center;
-    /* Крупнее буквы относительно плитки */
     font-size: clamp(1.4rem, 8.5vw, 2.4rem);
     line-height: 1;
     font-weight: 800;
@@ -316,7 +316,7 @@
   }
   @media (max-height: 620px) {
     .subtitle { display: none; }
-    .board { width: min(80%, 240px); max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 240px); }
+    .board { width: min(80%, 240px); }
     .tile { font-size: clamp(1rem, 6vw, 1.7rem); }
     .key { height: clamp(28px, 8vh, 38px); }
   }
