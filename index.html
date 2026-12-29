@@ -60,6 +60,16 @@
   }
   @keyframes snowDrift { 0% { transform: translateY(-20%); } 100% { transform: translateY(20%); } }
 
+  /* Канвас конфетти поверх всего, но не ловит клики */
+  #confetti {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 150;
+  }
+
   .game-container {
     position: relative; z-index: 1;
     display: flex;
@@ -322,6 +332,8 @@
 </style>
 </head>
 <body>
+  <canvas id="confetti"></canvas>
+
   <div class="game-container">
     <div class="top-bar">
       <div class="left-slot">
@@ -385,6 +397,96 @@
     } catch (e) {}
   }
 
+  // ===== Конфетти =====
+  const confettiCanvas = document.getElementById('confetti');
+  const confettiCtx = confettiCanvas.getContext('2d');
+  let confettiParticles = [];
+  let confettiRaf = null;
+  let confettiTimeout = null;
+
+  function resizeConfetti() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+    confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+    confettiCanvas.style.width = window.innerWidth + 'px';
+    confettiCanvas.style.height = window.innerHeight + 'px';
+    confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeConfetti();
+  window.addEventListener('resize', resizeConfetti);
+
+  const CONFETTI_COLORS = ['#7dd3fc', '#f5c542', '#2dd4bf', '#e8f1f8', '#a855f7', '#fb7185'];
+
+  function launchConfetti() {
+    // очистить предыдущее
+    confettiParticles = [];
+    if (confettiRaf) cancelAnimationFrame(confettiRaf);
+    if (confettiTimeout) clearTimeout(confettiTimeout);
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const count = 140;
+
+    for (let i = 0; i < count; i++) {
+      const fromLeft = Math.random() < 0.5;
+      confettiParticles.push({
+        x: fromLeft ? Math.random() * w * 0.35 : w - Math.random() * w * 0.35,
+        y: h + 10,
+        vx: (Math.random() - 0.5) * 3.2,
+        vy: -(4.5 + Math.random() * 5.5),
+        size: 5 + Math.random() * 6,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.15,
+        gravity: 0.045 + Math.random() * 0.03,
+        drift: (Math.random() - 0.5) * 0.03,
+        life: 1
+      });
+    }
+
+    const start = performance.now();
+    const duration = 3200;
+
+    function tick(now) {
+      const dt = Math.min((now - start) / 16.67, 2);
+      confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.vy += p.gravity * dt;
+        p.vx += p.drift * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rotation += p.rotSpeed * dt;
+        p.life -= 0.0035 * dt;
+
+        if (p.y > h + 40 || p.life <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rotation);
+        confettiCtx.globalAlpha = Math.max(p.life, 0);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        confettiCtx.restore();
+      }
+
+      if (confettiParticles.length > 0 && now - start < duration + 1500) {
+        confettiRaf = requestAnimationFrame(tick);
+      } else {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiParticles = [];
+        confettiRaf = null;
+      }
+    }
+
+    confettiRaf = requestAnimationFrame(tick);
+  }
+
+  // ===== Игра =====
   const ANSWER = "океан";
 
   let WORDS = [];
@@ -527,6 +629,7 @@
       if (guessStr === answer) {
         gameOver = true;
         showToast('🎉 Победа!');
+        launchConfetti();
       } else if (currentRow === ROWS - 1) {
         gameOver = true;
         showToast('😢 Попытки кончились');
