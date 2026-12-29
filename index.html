@@ -131,7 +131,7 @@
     flex-shrink: 0;
   }
 
-  /* Сетка прижата к верху */
+  /* Сетка прижата к верху, но компактнее — чтобы буквы были крупнее */
   .board-wrapper {
     flex: 0 0 auto;
     display: flex;
@@ -144,30 +144,34 @@
 
   .board {
     display: grid; grid-template-rows: repeat(6, 1fr);
-    gap: clamp(3px, 1.2vw, 7px);
-    padding: clamp(6px, 2vw, 14px);
-    border-radius: 14px;
+    gap: clamp(2px, 0.9vw, 5px);
+    padding: clamp(5px, 1.6vw, 10px);
+    border-radius: 12px;
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
-    width: min(100%, 360px);
+    /* уменьшили ширину сетки — буквы станут крупнее относительно плитки */
+    width: min(86%, 290px);
     aspect-ratio: 5 / 6;
-    max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 260px);
+    max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 280px);
     justify-content: center;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: clamp(3px, 1.2vw, 7px);
+    gap: clamp(2px, 0.9vw, 5px);
   }
   .tile {
     aspect-ratio: 1 / 1;
     width: 100%;
     max-height: 100%;
     border: 2px solid rgba(74, 141, 183, 0.45);
-    border-radius: clamp(6px, 1.8vw, 11px);
+    border-radius: clamp(5px, 1.5vw, 9px);
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(1rem, 5vw, 1.7rem);
-    font-weight: bold; text-transform: uppercase;
+    /* Крупнее буквы относительно плитки */
+    font-size: clamp(1.2rem, 8vw, 2.2rem);
+    line-height: 1;
+    font-weight: 800;
+    text-transform: uppercase;
     background: rgba(19, 41, 61, 0.7);
     color: var(--text-main);
     transition: transform 0.08s ease, border-color 0.12s, box-shadow 0.12s;
@@ -308,14 +312,14 @@
   .modal-close:active { transform: scale(0.97); border-color: var(--accent-gold); }
 
   @media (max-width: 360px) {
-    .tile { font-size: clamp(0.9rem, 4.5vw, 1.3rem); }
+    .tile { font-size: clamp(1rem, 7vw, 1.7rem); }
     .key { height: clamp(30px, 8.5vh, 40px); font-size: 0.65rem; }
     .key.wide { min-width: 38px; font-size: 0.5rem; }
   }
   @media (max-height: 620px) {
     .subtitle { display: none; }
-    .board { width: min(100%, 300px); max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 220px); }
-    .tile { font-size: clamp(0.85rem, 4vw, 1.3rem); }
+    .board { width: min(80%, 240px); max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 240px); }
+    .tile { font-size: clamp(1rem, 6vw, 1.7rem); }
     .key { height: clamp(28px, 8vh, 38px); }
   }
 </style>
