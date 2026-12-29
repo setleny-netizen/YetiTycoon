@@ -131,42 +131,44 @@
     flex-shrink: 0;
   }
 
-  /* Сетка прижата к верху */
+  /* Сетка и клавиатура делят пространство: сетка сверху, клавиатура снизу */
   .board-wrapper {
     flex: 1 1 auto;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 4px 0 0;
     min-height: 0;
+    padding: 6px 0;
   }
 
   .board {
     display: grid; grid-template-rows: repeat(6, 1fr);
-    gap: clamp(2px, 0.8vw, 4px);
-    padding: clamp(4px, 1.4vw, 8px);
-    border-radius: 12px;
+    gap: clamp(3px, 1vw, 6px);
+    padding: clamp(6px, 1.8vw, 12px);
+    border-radius: 14px;
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
-    width: min(84%, 270px);
+    /* Вернули прежний размер */
+    width: min(94%, 340px);
     aspect-ratio: 5 / 6;
     max-height: 100%;
     justify-content: center;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: clamp(2px, 0.8vw, 4px);
+    gap: clamp(3px, 1vw, 6px);
   }
   .tile {
     aspect-ratio: 1 / 1;
     width: 100%;
     max-height: 100%;
     border: 2px solid rgba(74, 141, 183, 0.45);
-    border-radius: clamp(4px, 1.4vw, 8px);
+    border-radius: clamp(6px, 1.6vw, 10px);
     display: flex; align-items: center; justify-content: center;
-    font-size: clamp(1.4rem, 8.5vw, 2.4rem);
+    /* Крупный шрифт, привязанный к плите через контейнер */
+    font-size: clamp(1.8rem, 10vw, 2.8rem);
     line-height: 1;
     font-weight: 800;
     text-transform: uppercase;
@@ -188,7 +190,7 @@
     align-items: center;
     width: 100%;
     max-width: 480px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
     padding-top: 6px;
   }
   .key-row {
@@ -200,13 +202,13 @@
     flex: 1 1 auto;
     min-width: 0;
     max-width: 44px;
-    height: clamp(34px, 9.5vh, 48px);
+    height: clamp(36px, 9.8vh, 50px);
     padding: 0 1px;
     border: 1px solid rgba(74, 141, 183, 0.45);
     border-radius: clamp(5px, 1.5vw, 9px);
     background: linear-gradient(180deg, #2a4d69 0%, #1a3448 100%);
     color: var(--text-main);
-    font-size: clamp(0.7rem, 3vw, 1rem);
+    font-size: clamp(0.75rem, 3.2vw, 1.05rem);
     font-weight: 600;
     cursor: pointer;
     text-transform: uppercase;
@@ -225,7 +227,7 @@
     flex: 0 0 auto;
     min-width: clamp(42px, 11vw, 68px);
     max-width: none;
-    font-size: clamp(0.55rem, 2.2vw, 0.75rem);
+    font-size: clamp(0.55rem, 2.2vw, 0.78rem);
   }
   .key.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; }
   .key.present { background: linear-gradient(180deg, #f5c542, #d68910); border-color: #fde68a; color: #1a1a1a; }
@@ -310,15 +312,15 @@
   .modal-close:active { transform: scale(0.97); border-color: var(--accent-gold); }
 
   @media (max-width: 360px) {
-    .tile { font-size: clamp(1.1rem, 7vw, 1.8rem); }
-    .key { height: clamp(30px, 8.5vh, 40px); font-size: 0.65rem; }
+    .tile { font-size: clamp(1.4rem, 8vw, 2rem); }
+    .key { height: clamp(32px, 8.5vh, 42px); font-size: 0.7rem; }
     .key.wide { min-width: 38px; font-size: 0.5rem; }
   }
   @media (max-height: 620px) {
     .subtitle { display: none; }
-    .board { width: min(80%, 240px); }
-    .tile { font-size: clamp(1rem, 6vw, 1.7rem); }
-    .key { height: clamp(28px, 8vh, 38px); }
+    .board { width: min(88%, 300px); }
+    .tile { font-size: clamp(1.3rem, 7vw, 2rem); }
+    .key { height: clamp(30px, 8vh, 40px); }
   }
 </style>
 </head>
@@ -374,6 +376,17 @@
     tg.onEvent?.('viewportChanged', () => {
       document.documentElement.style.setProperty('--tg-viewport-stable-height', tg.viewportStableHeight + 'px');
     });
+  }
+
+  // Виброотклик (Telegram + браузер)
+  function haptic() {
+    try {
+      if (tg?.HapticFeedback?.impactOccurred) {
+        tg.HapticFeedback.impactOccurred('light');
+      } else if (navigator.vibrate) {
+        navigator.vibrate(8);
+      }
+    } catch (e) {}
   }
 
   const ANSWER = "океан";
@@ -439,7 +452,10 @@
         btn.className = 'key' + (key.length > 1 ? ' wide' : '');
         btn.textContent = key === 'ENTER' ? 'Ввод' : key === 'BACK' ? '⌫' : key;
         btn.dataset.key = key;
-        btn.addEventListener('click', () => handleKey(key));
+        btn.addEventListener('click', () => {
+          haptic();
+          handleKey(key);
+        });
         rowEl.appendChild(btn);
       });
       keyboardEl.appendChild(rowEl);
