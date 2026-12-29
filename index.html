@@ -131,7 +131,6 @@
     flex-shrink: 0;
   }
 
-  /* Сетка прижата к верху, но компактнее — чтобы буквы были крупнее */
   .board-wrapper {
     flex: 0 0 auto;
     display: flex;
@@ -144,37 +143,37 @@
 
   .board {
     display: grid; grid-template-rows: repeat(6, 1fr);
-    gap: clamp(2px, 0.9vw, 5px);
-    padding: clamp(5px, 1.6vw, 10px);
+    gap: clamp(2px, 0.8vw, 4px);
+    padding: clamp(4px, 1.4vw, 8px);
     border-radius: 12px;
     background: linear-gradient(180deg, #1e3a52 0%, #12283a 100%);
     border: 1px solid rgba(74, 141, 183, 0.5);
     box-shadow: 0 0 30px rgba(74, 141, 183, 0.15), inset 0 1px 0 rgba(255,255,255,0.06);
-    /* уменьшили ширину сетки — буквы станут крупнее относительно плитки */
-    width: min(86%, 290px);
+    width: min(84%, 270px);
     aspect-ratio: 5 / 6;
     max-height: calc(var(--tg-viewport-stable-height, 100dvh) - 280px);
     justify-content: center;
   }
   .row {
     display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: clamp(2px, 0.9vw, 5px);
+    gap: clamp(2px, 0.8vw, 4px);
   }
   .tile {
     aspect-ratio: 1 / 1;
     width: 100%;
     max-height: 100%;
     border: 2px solid rgba(74, 141, 183, 0.45);
-    border-radius: clamp(5px, 1.5vw, 9px);
+    border-radius: clamp(4px, 1.4vw, 8px);
     display: flex; align-items: center; justify-content: center;
     /* Крупнее буквы относительно плитки */
-    font-size: clamp(1.2rem, 8vw, 2.2rem);
+    font-size: clamp(1.4rem, 8.5vw, 2.4rem);
     line-height: 1;
     font-weight: 800;
     text-transform: uppercase;
     background: rgba(19, 41, 61, 0.7);
     color: var(--text-main);
     transition: transform 0.08s ease, border-color 0.12s, box-shadow 0.12s;
+    overflow: hidden;
   }
   .tile.filled { border-color: var(--accent-cyan); box-shadow: 0 0 12px rgba(125, 211, 252, 0.35); }
   .tile.correct { background: linear-gradient(180deg, #2dd4bf, #14b8a6); border-color: #5eead4; box-shadow: 0 0 16px rgba(45, 212, 191, 0.5); animation: flip 0.35s ease; }
@@ -182,7 +181,6 @@
   .tile.absent { background: linear-gradient(180deg, #3a5a6e, #2a4354); border-color: #3a5a6e; animation: flip 0.35s ease; }
   @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
 
-  /* Встроенная клавиатура */
   .keyboard {
     display: flex;
     flex-direction: column;
@@ -312,7 +310,7 @@
   .modal-close:active { transform: scale(0.97); border-color: var(--accent-gold); }
 
   @media (max-width: 360px) {
-    .tile { font-size: clamp(1rem, 7vw, 1.7rem); }
+    .tile { font-size: clamp(1.1rem, 7vw, 1.8rem); }
     .key { height: clamp(30px, 8.5vh, 40px); font-size: 0.65rem; }
     .key.wide { min-width: 38px; font-size: 0.5rem; }
   }
